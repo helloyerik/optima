@@ -1,0 +1,76 @@
+{
+  "project": "Optima",
+  "version": "1.0.0",
+  "description": "API Specification for Optima TUI interaction. Primarily uses Supabase Client for CRUD, but defines specific complex business logic actions below.",
+  "client": "Supabase JS Client / Next.js Server Actions",
+  "resources": {
+    "tasks": {
+      "scenarios": [
+        {
+          "name": "Create Task",
+          "method": "supabase.from('tasks').insert(data)",
+          "description": "Create a standard task."
+        },
+        {
+          "name": "Quick Capture",
+          "method": "Server Action: quickCapture(text, userId)",
+          "description": "Parses raw text (e.g., 'Buy milk #personal p:1') and creates a task.",
+          "params": {
+            "text": "string",
+            "userId": "uuid"
+          }
+        },
+        {
+          "name": "Get Smart Today",
+          "method": "Server Action: getSmartTodayTasks(userId, timezone)",
+          "description": "Returns a sorted list of tasks for the Today view based on the (Priority * 100) - Age algorithm.",
+          "response": "Task[]"
+        }
+      ]
+    },
+    "habits": {
+      "scenarios": [
+        {
+          "name": "Check-in Habit",
+          "method": "Server Action: checkInHabit(taskId, date, metadata)",
+          "description": "Records a completion in completion_logs and potentially triggers XP gain.",
+          "params": {
+            "taskId": "uuid",
+            "date": "YYYY-MM-DD",
+            "metadata": "object"
+          }
+        },
+        {
+          "name": "Get Habit Streaks",
+          "method": "Server Action: getHabitStats(taskId)",
+          "description": "Calculates current streak, longest streak, and completion rate.",
+          "response": {
+            "currentStreak": "number",
+            "longestStreak": "number",
+            "totalCompletions": "number"
+          }
+        }
+      ]
+    },
+    "calendar": {
+      "scenarios": [
+        {
+          "name": "Start Timer",
+          "method": "Server Action: startTimer(taskId)",
+          "description": "Updates task metadata to set timer_start_at to now().",
+          "params": {
+            "taskId": "uuid"
+          }
+        },
+        {
+          "name": "Stop Timer",
+          "method": "Server Action: stopTimer(taskId)",
+          "description": "Calculates duration, creates a time_log entry, and clears timer_start_at.",
+          "params": {
+            "taskId": "uuid"
+          }
+        }
+      ]
+    }
+  }
+}
